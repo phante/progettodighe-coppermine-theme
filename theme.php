@@ -704,4 +704,38 @@ function theme_main_menu($which)
 /******************************************************************************
 ** Section <<<theme_main_menu>>> - END
 ******************************************************************************/
+/******************************************************************************
+** Section <<<theme_html_picinfo>>> - START
+******************************************************************************/
+// Copia di quella del core (include/themes.inc.php, Coppermine 1.6.31), senza
+// due righe che aggiunge displayimage.php: "Aggiungi ai preferiti" (preferiti
+// spenti, addfav.php risponde 403 da nginx) e l'URL della foto stessa, che
+// nessuno usa. Nel dicembre 2026 lo scraper seguiva tutti e due i link su ogni
+// foto, una richiesta PHP in piu' ciascuno.
+function theme_html_picinfo(&$info)
+{
+    global $lang_picinfo, $CONFIG, $CURRENT_PIC_DATA, $LINEBREAK;
+
+    unset($info[$lang_picinfo['addFavPhrase']], $info[$lang_picinfo['URL']]);
+
+    if ($CONFIG['picinfo_movie_download_link']) {
+        $path_to_pic = $CONFIG['fullpath'] . $CURRENT_PIC_DATA['filepath'] . $CURRENT_PIC_DATA['filename'];
+        $mime_content = cpg_get_type($CURRENT_PIC_DATA['filename']);
+        if ($mime_content['content']=='movie') {
+            $info[$lang_picinfo['download_URL']] = '<a href="' . $CONFIG["ecards_more_pic_target"] . (substr($CONFIG["ecards_more_pic_target"], -1) == '/' ? '' : '/') . $path_to_pic.'">'. $lang_picinfo['movie_player'] .'</a>';
+        }
+    }
+
+    $html = '';
+    $html .= '        <tr><td colspan="2" class="tableh2">'.$lang_picinfo['title'].'</td></tr>' . $LINEBREAK;
+    $template = '        <tr><td class="tableb tableb_alternate" valign="top" >%s:</td><td class="tableb tableb_alternate">%s</td></tr>' . $LINEBREAK;
+    foreach ($info as $key => $value) {
+        $html .= sprintf($template, $key, $value);
+    }
+
+    return $html;
+}
+/******************************************************************************
+** Section <<<theme_html_picinfo>>> - END
+******************************************************************************/
 //EOF
